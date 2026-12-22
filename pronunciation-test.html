@@ -53,6 +53,22 @@ border-radius:17px;text-align:center;padding:clamp(24px,5vw,42px) 14px;margin:18
 .hanzi{font-size:clamp(25px,5vw,38px);color:var(--dark);line-height:1.65;font-weight:600;overflow-wrap:anywhere}
 .pinyin{color:var(--purple);font-size:16px;margin-top:6px}
 .record-area{text-align:center;margin:18px 0}
+.rec-panel{margin:16px 0;padding:16px 18px;border:2px solid var(--border);border-radius:16px;background:#faf8fd}
+.rec-panel[data-state=recording]{border-color:#b42336;background:#fff1f2}
+.rec-panel[data-state=saved]{border-color:#49816a;background:#f0f8f3}
+.rec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--dark)}
+.rec-indicator{display:inline-flex;align-items:center;gap:10px;font-weight:600}
+.rec-dot{width:13px;height:13px;border-radius:50%;background:#9385b8;flex:none}
+[data-state=recording] .rec-dot{background:#b42336;animation:blink 1s ease-in-out infinite}
+[data-state=saved] .rec-dot{background:#347553}
+[data-state=recording] .rec-indicator,[data-state=recording] .rec-time{color:#a51d30}
+.rec-time{font-variant-numeric:tabular-nums;font-size:24px;font-weight:600}
+.rec-line{height:8px;background:#ded8e9;border-radius:9px;overflow:hidden;margin:10px 0 5px}
+.rec-line span{display:block;width:0;height:100%;background:#9385b8;transition:width .2s}
+[data-state=recording] .rec-line span{background:#b42336}
+.rec-scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+@keyframes blink{50%{opacity:.35;box-shadow:0 0 0 5px #b4233620}}
+@media(prefers-reduced-motion:reduce){[data-state=recording] .rec-dot{animation:none}}
 .record{min-width:154px}
 .record svg{width:19px;height:19px;fill:currentColor}
 .status{min-height:1.8em;color:var(--muted);font-size:14px;margin-top:12px;white-space:pre-line}
@@ -105,6 +121,13 @@ HSK の公式成績を示すものではありません。</p>
 <div class="prompt"><div class="hanzi" id="prompt"></div><div class="pinyin" id="pinyin"></div></div>
 <p class="muted">録音開始を押してから、ゆっくり読み上げてください。</p>
 <p class="muted">読み終えたら録音停止を押してください。</p>
+<div class="rec-panel" id="recPanel" data-state="idle">
+<div class="rec-head"><span class="rec-indicator" role="status" aria-live="polite"><span class="rec-dot" aria-hidden="true"></span><span id="recLabel">録音待機中</span></span>
+<span class="rec-time" id="recTime" aria-label="録音経過時間">00:00</span></div>
+<div class="rec-line" aria-hidden="true"><span id="recBar"></span></div>
+<div class="rec-scale" aria-hidden="true"><span>0秒</span><span>15秒</span><span>30秒</span></div>
+<p class="muted" id="recHelp">録音開始を押すと、経過時間が表示されます。</p>
+</div>
 <div class="record-area">
 <button id="record" class="record"><svg viewBox="0 0 24 24" aria-hidden="true">
 <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm-7-3a7 7 0 0 0 6 6.93V21h2v-3.07A7 7 0 0 0 19 11h-2a5 5 0 0 1-10 0z"/></svg>録音開始</button>
@@ -131,6 +154,26 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzEmpfipAy_GU1sUBkNX2H5
 const el = id => document.getElementById(id);
 let session=null, pos=0, audioBlob=null, audioUrl=null;
 let recorder=null, stream=null, recognition=null, transcript="", busy=false, uploaded=false;
+let timer=null, began=0;
+function recState(state){
+  clearInterval(timer);timer=null;
+  el("recPanel").dataset.state=state;
+  el("recLabel").textContent=state==="recording"?"録音中":state==="saved"?"録音済み":"録音待機中";
+  el("recHelp").textContent=state==="recording"?"読み終えたら「録音停止」を押してください。":
+    state==="saved"?"再生して内容を確認してください。":"録音開始を押すと、経過時間が表示されます。";
+  if(state!=="saved"){el("recTime").textContent="00:00";el("recBar").style.width="0%"}
+  if(state==="recording"){
+    began=performance.now();
+    const tick=()=>{
+      const sec=Math.floor((performance.now()-began)/1000);
+      el("recTime").textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
+      el("recBar").style.width=Math.min(100,sec/30*100)+"%";
+      if(sec>=30)el("recHelp").textContent="30秒を超えています。読み終えたら「録音停止」を押してください。";
+    };
+    tick();timer=setInterval(tick,250);
+  }
+  if(state==="saved")el("recBar").style.width="100%";
+}
 function message(text){el("message").textContent=String(text).replace(/。(?=\S)/g,"。\n")}
 function lines(text){
   return (String(text).match(/[^。]*。|[^。]+$/g)||[]).map(s=>s.trim()).join("\n");
@@ -162,14 +205,14 @@ function showAudio(blob, text=""){
   el("audio").hidden=false;el("listen").hidden=false;el("save").disabled=false;
 }
 function render(){
-  clearAudio();
+  clearAudio();recState("idle");
   const q=session.questions[pos], n=session.questions.length;
   el("count").textContent="第 "+(pos+1)+" 問 / 全 "+n+" 問";
   const percent=Math.round(100*pos/n);
   el("percent").textContent=percent+"%";
   el("bar").style.width=percent+"%";el("track").setAttribute("aria-valuenow",percent);
   el("prompt").textContent=lines(q.text);
-  el("pinyin").textContent=q.pinyin||"";
+  el("pinyin").textContent=q.pinyin?"拼音　"+q.pinyin:"拼音は講師にご確認ください。";
   el("save").textContent=pos===n-1?"保存して提出する":"保存して次へ";
   message("");
 }
@@ -198,11 +241,12 @@ el("record").onclick=async()=>{
       stream.getTracks().forEach(t=>t.stop());
       el("record").disabled=false;el("stop").disabled=true;el("file").disabled=false;
       if(chunks.length){
+        recState("saved");
         showAudio(new Blob(chunks,{type:recorder.mimeType}),captured);
         message("録音できました。再生して確認してください。");
-      }else{message("録音できませんでした。もう一度お試しください。")}
+      }else{recState("idle");message("録音できませんでした。もう一度お試しください。")}
     };
-    recorder.start();el("stop").disabled=false;message("録音中です。");
+    recorder.start();recState("recording");el("stop").disabled=false;message("録音中です。");
     const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
     if(el("transcribe").checked&&Speech){
       try{
@@ -212,6 +256,7 @@ el("record").onclick=async()=>{
       }catch(err){recognition=null}
     }
   }catch(err){
+    recState("idle");
     if(stream)stream.getTracks().forEach(t=>t.stop());
     el("record").disabled=false;el("file").disabled=false;
     message("マイクを利用できません。ブラウザのマイク許可をご確認ください。音声ファイルも選択できます。");
@@ -219,6 +264,7 @@ el("record").onclick=async()=>{
 };
 el("stop").onclick=()=>{
   if(recorder?.state==="recording"){
+    el("stop").disabled=true;
     if(recognition){try{recognition.stop()}catch(err){} recognition=null}
     recorder.stop();
   }
@@ -228,7 +274,7 @@ el("file").onchange=()=>{
   if(f.size>2000000||!f.type.startsWith("audio/")){
     message("2 MB 以下の音声ファイルを選択してください。");return;
   }
-  showAudio(f);message("音声を再生して確認してください。");
+  recState("idle");recState("saved");showAudio(f);message("音声を再生して確認してください。");
 };
 function base64(blob){return new Promise((resolve,reject)=>{
   const r=new FileReader();r.onload=()=>resolve(String(r.result).split(",")[1]);
