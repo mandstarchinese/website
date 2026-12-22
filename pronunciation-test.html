@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>発音診断 | MandstarChinese</title>
+<style>
+:root{--dark:#453a63;--purple:#6e5f94;--mid:#9385b8;--light:#c6bedd;
+--pale:#efebf6;--ink:#2b2733;--muted:#5b5568;--border:#e6e1ee}
+*{box-sizing:border-box}
+body{margin:0;background:#f8f6fb;color:var(--ink);
+font:400 16px/1.85 "Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif}
+header{background:linear-gradient(115deg,var(--purple),var(--dark));color:white}
+.head{max-width:1000px;margin:auto;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:19px;font-weight:700;letter-spacing:.045em}
+header a{color:white;font-size:14px;text-underline-offset:4px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(125deg,#efebf6,#fbf1f4);
+padding:44px 24px 36px;text-align:center}
+.hero:before,.hero:after{content:"";position:absolute;border:1px solid #c6bedd80;border-radius:50%;pointer-events:none}
+.hero:before{width:190px;height:190px;left:-80px;top:-90px}
+.hero:after{width:130px;height:130px;right:-45px;bottom:-55px}
+.hero h1{position:relative;margin:4px 0 8px;color:var(--dark);font-size:clamp(28px,5vw,42px);line-height:1.4}
+.eyebrow{font-size:13px;letter-spacing:.13em;color:var(--purple);font-weight:600}
+.hero p{position:relative;margin:0;color:var(--muted)}
+main{max-width:760px;margin:30px auto 48px;padding:0 18px}
+.card{background:white;border:1px solid var(--border);border-radius:22px;padding:clamp(20px,4vw,38px);
+box-shadow:0 12px 32px #453a6312}
+h2,h3{color:var(--dark);line-height:1.5;font-weight:600;margin:0 0 12px}
+h2{font-size:clamp(21px,3.5vw,27px)}
+p{margin:0 0 10px;font-weight:400}
+.muted,.note{color:var(--muted);font-size:14px}
+.note{background:var(--pale);border-radius:14px;padding:16px 18px;margin:18px 0}
+.fields{display:grid;gap:16px;margin:22px 0}
+label{display:block;color:var(--dark);font-size:15px;font-weight:500}
+input:not([type=checkbox]),select{display:block;width:100%;margin-top:6px;padding:12px 14px;
+border:1px solid var(--light);border-radius:11px;background:white;color:var(--ink);font:inherit}
+.check{display:flex;align-items:flex-start;gap:10px;font-weight:400;margin:12px 0}
+input[type=checkbox]{accent-color:var(--purple);width:18px;height:18px;flex:none;margin-top:5px}
+button,.button{border:0;border-radius:999px;background:var(--purple);color:white;
+font-family:inherit;font-size:16px;font-weight:600;line-height:1.5;
+padding:12px 24px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:9px}
+button:hover,.button:hover{background:var(--dark)}
+button:disabled{opacity:.5;cursor:default}
+.secondary{background:var(--pale);color:var(--dark)}
+.secondary:hover{background:var(--light);color:var(--dark)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.full{width:100%;margin-top:14px}
+.progress-head{display:flex;justify-content:space-between;gap:10px;color:var(--purple);font-size:14px;font-weight:600}
+.track{height:8px;background:var(--pale);border-radius:9px;overflow:hidden;margin:8px 0 24px}
+.track span{display:block;height:100%;background:var(--mid);width:0;transition:width .2s}
+.prompt{background:linear-gradient(135deg,#faf8fd,var(--pale));border:1px solid var(--border);
+border-radius:17px;text-align:center;padding:clamp(24px,5vw,42px) 14px;margin:18px 0;white-space:pre-line}
+.hanzi{font-size:clamp(25px,5vw,38px);color:var(--dark);line-height:1.65;font-weight:600;overflow-wrap:anywhere}
+.pinyin{color:var(--purple);font-size:16px;margin-top:6px}
+.record-area{text-align:center;margin:18px 0}
+.record{min-width:154px}
+.record svg{width:19px;height:19px;fill:currentColor}
+.status{min-height:1.8em;color:var(--muted);font-size:14px;margin-top:12px;white-space:pre-line}
+audio{width:100%;margin:12px 0}
+details{font-size:14px;color:var(--muted);margin:16px 0}
+summary{cursor:pointer}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:0 18px 24px}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--mid);outline-offset:3px}
+@media(max-width:540px){.head{padding:14px 18px}.brand{font-size:16px}
+.hero{padding:30px 18px 25px}main{margin-top:18px;padding:0 12px}
+.actions button{flex:1 1 125px}.card{border-radius:17px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="head"><span class="brand">MandstarChinese</span>
+<a href="pinyin-course.html">ピンイン講座に戻る</a></div></header>
+<div class="hero"><div class="eyebrow">中国語の発音チェック</div>
+<h1>発音診断</h1><p>今の発音を知り、次の練習に生かしましょう。</p></div>
+<main>
+<section class="card" id="intro">
+<h2>診断のお申し込み</h2>
+<p>お名前とメールアドレスをご入力ください。</p>
+<p>録音を講師が確認した後、メールで診断結果をお送りします。</p>
+<p class="muted">診断は学習参考用です。
+HSK の公式成績を示すものではありません。</p>
+<form id="form">
+<div class="fields">
+<label>お名前<input id="name" required maxlength="100" autocomplete="name" placeholder="例　山田 花子"></label>
+<label>メールアドレス<input id="email" type="email" required maxlength="254" autocomplete="email" placeholder="例　hanako@example.com"></label>
+<label>受験レベル<select id="level" required><option value="">選択してください</option>
+<option value="1">HSK 1</option><option value="2">HSK 2</option><option value="3">HSK 3</option>
+<option value="4">HSK 4</option><option value="5">HSK 5</option><option value="6">HSK 6</option></select></label>
+</div>
+<div class="note">
+<p>入力情報と録音は、発音評価と結果の送付に使用します。</p>
+<p>保存期間や削除のご相談は、<a href="mailto:mandstarchinese@gmail.com">運営者</a>にお問い合わせください。</p>
+</div>
+<label class="check"><input id="consent" type="checkbox" required><span>上記の取り扱いを確認し、同意します。</span></label>
+<label class="check muted"><input id="transcribe" type="checkbox"><span>対応ブラウザで音声の文字起こしを利用する（任意）。
+ブラウザ提供事業者のサービスで音声が処理される場合があります。</span></label>
+<button class="full" id="start" type="submit">テストを開始する</button>
+</form>
+</section>
+<section class="card" id="test" hidden>
+<div class="progress-head"><span id="count"></span><span id="percent"></span></div>
+<div class="track" role="progressbar" aria-label="進捗" id="track" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="bar"></span></div>
+<h2>中国語を読み上げてください</h2>
+<div class="prompt"><div class="hanzi" id="prompt"></div><div class="pinyin" id="pinyin"></div></div>
+<p class="muted">録音開始を押してから、ゆっくり読み上げてください。</p>
+<p class="muted">読み終えたら録音停止を押してください。</p>
+<div class="record-area">
+<button id="record" class="record"><svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm-7-3a7 7 0 0 0 6 6.93V21h2v-3.07A7 7 0 0 0 19 11h-2a5 5 0 0 1-10 0z"/></svg>録音開始</button>
+<button id="stop" class="secondary" disabled>録音停止</button>
+</div>
+<audio id="audio" controls hidden></audio>
+<p class="muted" id="listen" hidden>再生して確認できます。
+録音し直すこともできます。</p>
+<details><summary>録音できない場合</summary>
+<p>端末の録音アプリで録音し、音声ファイルを選択してください。</p>
+<label>音声ファイル（2 MB 以下）<input type="file" id="file" accept="audio/*"></label>
+</details>
+<div class="actions"><button id="save" disabled>保存して次へ</button></div>
+</section>
+<section class="card" id="done" hidden><h2>提出が完了しました</h2>
+<p>ご協力ありがとうございます。</p><p>講師の評価後、ご入力のメールアドレスに結果をお送りします。</p>
+<a class="button" href="pinyin-course.html">ピンイン講座に戻る</a></section>
+<p class="status" id="message" role="status" aria-live="polite"></p>
+</main>
+<footer>MandstarChinese</footer>
+<script>
+// Apps Script のウェブアプリ URL（/exec）に置き換えてください。
+const API_URL = "PASTE_YOUR_APPS_SCRIPT_EXEC_URL_HERE";
+const el = id => document.getElementById(id);
+let session=null, pos=0, audioBlob=null, audioUrl=null;
+let recorder=null, stream=null, recognition=null, transcript="", busy=false, uploaded=false;
+function message(text){el("message").textContent=String(text).replace(/。(?=\S)/g,"。\n")}
+function lines(text){
+  return (String(text).match(/[^。]*。|[^。]+$/g)||[]).map(s=>s.trim()).join("\n");
+}
+async function api(action, data){
+  if(!API_URL.startsWith("https://script.google.com/")||!API_URL.endsWith("/exec"))
+    throw new Error("configuration");
+  const res=await fetch(API_URL,{
+    method:"POST",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify({action,...data}),
+    redirect:"follow"
+  });
+  if(!res.ok)throw new Error("response");
+  const json=await res.json();
+  if(!json.ok)throw new Error("request");
+  return json.data;
+}
+function clearAudio(){
+  audioBlob=null;transcript="";uploaded=false;
+  if(audioUrl)URL.revokeObjectURL(audioUrl);
+  audioUrl=null;el("audio").removeAttribute("src");
+  el("audio").hidden=true;el("listen").hidden=true;
+  el("save").disabled=true;el("file").value="";
+}
+function showAudio(blob, text=""){
+  clearAudio();audioBlob=blob;transcript=text;
+  audioUrl=URL.createObjectURL(blob);el("audio").src=audioUrl;
+  el("audio").hidden=false;el("listen").hidden=false;el("save").disabled=false;
+}
+function render(){
+  clearAudio();
+  const q=session.questions[pos], n=session.questions.length;
+  el("count").textContent="第 "+(pos+1)+" 問 / 全 "+n+" 問";
+  const percent=Math.round(100*pos/n);
+  el("percent").textContent=percent+"%";
+  el("bar").style.width=percent+"%";el("track").setAttribute("aria-valuenow",percent);
+  el("prompt").textContent=lines(q.text);
+  el("pinyin").textContent=q.pinyin||"";
+  el("save").textContent=pos===n-1?"保存して提出する":"保存して次へ";
+  message("");
+}
+el("form").onsubmit=async e=>{
+  e.preventDefault();if(busy)return;
+  busy=true;el("start").disabled=true;message("診断を準備しています。");
+  try{
+    session=await api("start",{name:el("name").value,email:el("email").value,
+      level:Number(el("level").value),consent:el("consent").checked});
+    pos=0;el("intro").hidden=true;el("test").hidden=false;render();
+  }catch(err){
+    message("診断を開始できませんでした。時間をおいて再度お試しください。");
+  }finally{busy=false;el("start").disabled=false}
+};
+el("record").onclick=async()=>{
+  if(busy||recorder?.state==="recording")return;
+  el("record").disabled=true;el("save").disabled=true;el("file").disabled=true;
+  let captured="";
+  try{
+    if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error();
+    stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    recorder=new MediaRecorder(stream);
+    const chunks=[];
+    recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+    recorder.onstop=()=>{
+      stream.getTracks().forEach(t=>t.stop());
+      el("record").disabled=false;el("stop").disabled=true;el("file").disabled=false;
+      if(chunks.length){
+        showAudio(new Blob(chunks,{type:recorder.mimeType}),captured);
+        message("録音できました。再生して確認してください。");
+      }else{message("録音できませんでした。もう一度お試しください。")}
+    };
+    recorder.start();el("stop").disabled=false;message("録音中です。");
+    const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(el("transcribe").checked&&Speech){
+      try{
+        recognition=new Speech();recognition.lang="zh-CN";recognition.continuous=true;
+        recognition.onresult=e=>{let t="";for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;captured=t};
+        recognition.onerror=()=>{};recognition.start();
+      }catch(err){recognition=null}
+    }
+  }catch(err){
+    if(stream)stream.getTracks().forEach(t=>t.stop());
+    el("record").disabled=false;el("file").disabled=false;
+    message("マイクを利用できません。ブラウザのマイク許可をご確認ください。音声ファイルも選択できます。");
+  }
+};
+el("stop").onclick=()=>{
+  if(recorder?.state==="recording"){
+    if(recognition){try{recognition.stop()}catch(err){} recognition=null}
+    recorder.stop();
+  }
+};
+el("file").onchange=()=>{
+  const f=el("file").files[0];if(!f)return;
+  if(f.size>2000000||!f.type.startsWith("audio/")){
+    message("2 MB 以下の音声ファイルを選択してください。");return;
+  }
+  showAudio(f);message("音声を再生して確認してください。");
+};
+function base64(blob){return new Promise((resolve,reject)=>{
+  const r=new FileReader();r.onload=()=>resolve(String(r.result).split(",")[1]);
+  r.onerror=reject;r.readAsDataURL(blob);
+})}
+el("save").onclick=async()=>{
+  if(!audioBlob||busy)return;
+  if(audioBlob.size>2000000){message("2 MB 以下になるよう短く録音し直してください。");return}
+  busy=true;el("save").disabled=true;el("record").disabled=true;el("file").disabled=true;
+  message("録音を保存しています。");
+  try{
+    if(!uploaded){
+      await api("answer",{id:session.id,qid:session.questions[pos].id,
+        audio:await base64(audioBlob),mime:audioBlob.type.split(";")[0],transcript});
+      uploaded=true;
+    }
+    if(pos===session.questions.length-1){
+      await api("finish",{id:session.id});clearAudio();
+      el("test").hidden=true;el("done").hidden=false;message("");
+    }else{pos++;render()}
+  }catch(err){
+    message("保存できませんでした。通信をご確認のうえ、もう一度お試しください。");
+    el("save").disabled=false;
+  }finally{busy=false;el("record").disabled=false;el("file").disabled=false}
+};
+</script>
+</body>
+</html>
